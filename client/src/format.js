@@ -1,16 +1,16 @@
-const MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 export const MONTHS_FULL = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
 const WEEKDAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
 
-/** 2026-10-23 -> ศุกร์ 23 ต.ค. 2569 */
+/** 2026-10-23 -> 23/10/69 (หรือ ศุกร์ 23/10/69 เมื่อ weekday) ปีเป็น พ.ศ. 2 หลัก */
 export function thaiDate(dateStr, { weekday = false } = {}) {
   if (!dateStr) return '';
   const [y, m, d] = dateStr.slice(0, 10).split('-').map(Number);
   const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  return `${weekday ? `${WEEKDAYS[wd]} ` : ''}${d} ${MONTHS[m - 1]} ${y + 543}`;
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${weekday ? `${WEEKDAYS[wd]} ` : ''}${pad(d)}/${pad(m)}/${String(y + 543).slice(-2)}`;
 }
 
-/** 2026-10-23 14:05:00 -> 23 ต.ค. 2569 เวลา 14:05 น. */
+/** 2026-10-23 14:05:00 -> 23/10/69 เวลา 14:05 น. */
 export function thaiDateTime(s) {
   if (!s) return '';
   return `${thaiDate(s)} เวลา ${s.slice(11, 16)} น.`;
