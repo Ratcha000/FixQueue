@@ -816,3 +816,141 @@ input[aria-invalid="true"] { border-color: var(--danger); background: var(--dang
 /* ปุ่มส่งเลขคิวไป LINE (หน้าลงคิวสำเร็จ) */
 .success-card .btn-line { margin-top: 4px; text-decoration: none; }
 .line-hint { margin: 8px 0 12px; }
+
+/* ---------- Christmas (ดู components/Christmas.jsx) ---------- */
+.app.is-xmas { position: relative; }
+.app.is-xmas > .container { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+
+/* ไฟประดับห้อยใต้แถบบน */
+.xmas-lights {
+  position: absolute;
+  left: 0; right: 0; top: 100%;
+  height: 24px;
+  margin-top: -9px;
+  background: url('/xmas/lights.png') repeat-x left top / auto 100%;
+  pointer-events: none;
+  animation: xmas-twinkle 2.2s ease-in-out infinite alternate;
+}
+@keyframes xmas-twinkle {
+  from { filter: brightness(1) saturate(1); }
+  to { filter: brightness(1.12) saturate(1.25) drop-shadow(0 0 3px rgb(255 214 102 / 0.7)); }
+}
+
+/* ลูกบอลห้อยมุมขวาของแถบบน (อยู่ในความสูงของแถบ ไม่บังเนื้อหา) */
+.xmas-ornaments {
+  position: absolute;
+  top: 0; right: 12px;
+  height: 100%; width: auto;
+  pointer-events: none;
+  transform-origin: top center;
+  animation: xmas-swing 5s ease-in-out infinite alternate;
+}
+@keyframes xmas-swing {
+  from { transform: rotate(-2.5deg); }
+  to { transform: rotate(2.5deg); }
+}
+
+/* หิมะ: z-index -1 = อยู่หลังการ์ดและข้อความทั้งหมด เห็นเฉพาะบนพื้นหลัง */
+.xmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.xmas-flake {
+  position: absolute;
+  top: 0;
+  width: var(--size);
+  opacity: 0.8;
+  animation: xmas-fall var(--dur) linear var(--delay) infinite;
+  will-change: transform;
+}
+.xmas-flake img {
+  display: block;
+  width: 100%; height: auto;
+  animation: xmas-sway var(--sway) ease-in-out infinite alternate;
+}
+@keyframes xmas-fall {
+  from { transform: translateY(-40px); }
+  to { transform: translateY(105vh); }
+}
+@keyframes xmas-sway {
+  from { transform: translateX(-14px) rotate(-30deg); }
+  to { transform: translateX(14px) rotate(30deg); }
+}
+.xmas-flake-extra { display: none; }
+
+/* ของตกแต่งขอบซ้าย/ขวา: แสดงเฉพาะจอที่มีที่ว่างข้างเนื้อหา (ดู media query ด้านล่าง) */
+.xmas-side {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  --gutter: calc(50% - 576px); /* ระยะจากขอบจอถึงขอบการ์ด */
+  --deco: clamp(48px, calc(var(--gutter) * 0.72), 116px);
+}
+.xmas-side img { position: absolute; width: var(--deco); height: auto; }
+.xmas-side-bauble,
+.xmas-side-gingerbread { left: calc(var(--gutter) / 2); translate: -50% 0; }
+.xmas-side-star,
+.xmas-side-candy { right: calc(var(--gutter) / 2); translate: 50% 0; }
+.xmas-side-bauble { top: 64px; transform-origin: top center; animation: xmas-swing 4s ease-in-out infinite alternate; }
+.xmas-side-star { top: 150px; animation: xmas-glow 3s ease-in-out infinite alternate; }
+.xmas-side-gingerbread { top: 430px; rotate: -8deg; }
+.xmas-side-candy { top: 560px; rotate: 10deg; }
+@keyframes xmas-glow {
+  from { transform: scale(0.94) rotate(-6deg); filter: drop-shadow(0 0 0 rgb(250 204 21 / 0)); }
+  to { transform: scale(1.04) rotate(6deg); filter: drop-shadow(0 0 10px rgb(250 204 21 / 0.55)); }
+}
+
+/* น้องหมาเดินบนขอบ footer */
+.app.is-xmas .footer { position: relative; }
+.xmas-dog-track {
+  position: absolute;
+  left: 0; right: 0; bottom: 100%;
+  height: 60px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.xmas-dog-walker {
+  position: absolute;
+  inset: 0;
+  animation: xmas-walk 24s linear infinite;
+}
+.xmas-dog {
+  position: absolute;
+  left: 0; bottom: -4px;
+  width: 92px; height: auto;
+  animation: xmas-bob 0.5s ease-in-out infinite alternate;
+}
+@keyframes xmas-walk {
+  from { transform: translateX(-130px); }
+  to { transform: translateX(100%); }
+}
+@keyframes xmas-bob {
+  from { transform: translateY(0) rotate(-1.5deg); }
+  to { transform: translateY(-3px) rotate(1.5deg); }
+}
+
+@media (min-width: 768px) {
+  .app.is-xmas > .container { padding-bottom: 88px; }
+  .xmas-lights { height: 34px; margin-top: -12px; }
+  .xmas-flake-extra { display: block; }
+  .xmas-dog-track { height: 74px; }
+  .xmas-dog { width: 120px; }
+  .xmas-dog-walker { animation-duration: 40s; }
+}
+@media (min-width: 1280px) {
+  .xmas-side { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-lights, .xmas-ornaments, .xmas-side img, .xmas-dog, .xmas-dog-walker { animation: none; }
+  .xmas-snow { display: none; }
+  .xmas-dog { left: auto; right: 24px; }
+}
+@media print {
+  .xmas-lights, .xmas-ornaments, .xmas-snow, .xmas-side, .xmas-dog-track { display: none; }
+}

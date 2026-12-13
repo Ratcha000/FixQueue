@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getLineUrl, refreshLineUrl } from '../lineUrl.js';
+import { XmasDog } from './Christmas.jsx';
 
 /** ส่วนท้ายของหน้าลูกค้า */
-export default function Footer() {
+export default function Footer({ xmas = false }) {
   const [lineUrl, setLineUrl] = useState(getLineUrl);
 
   useEffect(() => {
@@ -14,6 +15,7 @@ export default function Footer() {
 
   return (
     <footer className="footer">
+      {xmas && <XmasDog />}
       <div className="footer-inner">
         <div className="footer-brand">
           <img src="/logo-sm.jpeg" alt="" width="44" height="44" className="footer-logo" />

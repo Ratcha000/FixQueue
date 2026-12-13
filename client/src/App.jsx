@@ -3,6 +3,7 @@ import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { refreshLineUrl } from './lineUrl.js';
 import Announcements from './components/Announcements.jsx';
 import Footer from './components/Footer.jsx';
+import { isXmasSeason, XmasTopbar, XmasBackdrop } from './components/Christmas.jsx';
 import Home from './pages/Home.jsx';
 import BookForm from './pages/BookForm.jsx';
 import BookSuccess from './pages/BookSuccess.jsx';
@@ -15,12 +16,15 @@ export default function App() {
   const isAdmin = pathname.startsWith('/admin');
   // หน้าฟอร์มลงคิวไม่แสดงประกาศ ให้ลูกค้าโฟกัสที่การกรอก
   const showAnnouncements = !isAdmin && pathname !== '/book';
+  // ตกแต่งคริสต์มาสเฉพาะหน้าลูกค้า (1 ธ.ค. – 7 ม.ค.)
+  const xmas = !isAdmin && isXmasSeason();
 
   // จำลิงก์ LINE ไว้ ปุ่มติดต่อจะใช้ได้แม้เซิร์ฟเวอร์ล่มภายหลัง
   useEffect(() => { refreshLineUrl(); }, []);
 
   return (
-    <div className="app">
+    <div className={`app${xmas ? ' is-xmas' : ''}`}>
+      {xmas && <XmasBackdrop />}
       {!isAdmin && (
         <header className="topbar">
           <Link to="/" className="brand">
@@ -30,6 +34,7 @@ export default function App() {
               <small>จองคิวแจ้งปัญหาแอป</small>
             </span>
           </Link>
+          {xmas && <XmasTopbar />}
         </header>
       )}
       <main className="container">
@@ -44,7 +49,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      {!isAdmin && <Footer />}
+      {!isAdmin && <Footer xmas={xmas} />}
     </div>
   );
 }
