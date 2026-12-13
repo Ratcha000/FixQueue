@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { store } from './sheets.js';
-import { todayStr, nowStr, thisMonth, addDays, daysInMonth, thaiDateCode, isValidDate } from './time.js';
+import { todayStr, nowStr, thisMonth, addDays, daysInMonth, thaiDateCode, isValidDate, toCE, isReasonableBillDate } from './time.js';
 
 export const STATUSES = ['waiting', 'in_progress', 'done'];
 
@@ -225,6 +225,8 @@ function clean(v, max) {
   return typeof v === 'string' ? v.trim().slice(0, max) : '';
 }
 
+const BILL_YEAR_MSG = 'วันหมดรอบบิลไม่ถูกต้อง กรุณาตรวจสอบปี';
+
 export async function createQueue(input) {
   const data = Object.fromEntries(Object.entries(MAX).map(([k, max]) => [k, clean(input[k], max)]));
   const date = clean(input.date, 10);
@@ -240,7 +242,9 @@ export async function createQueue(input) {
     data[k] = data[k].toLowerCase();
     if (!GMAIL_RE.test(data[k])) throw new HttpError(400, `${label}ต้องเป็นอีเมล @gmail.com เช่น example@gmail.com`);
   }
+  data.bill_due = toCE(data.bill_due);
   if (!isValidDate(data.bill_due)) throw new HttpError(400, 'กรุณาเลือกวันหมดรอบบิล');
+  if (!isReasonableBillDate(data.bill_due)) throw new HttpError(400, BILL_YEAR_MSG);
   if (!isValidDate(date)) throw new HttpError(400, 'กรุณาเลือกวันที่');
 
   return withLock(async () => {
@@ -411,8 +415,9 @@ export async function updateDetails(code, input) {
   if (!EMAIL_RE.test(problem_email)) throw new HttpError(400, 'รูปแบบอีเมลที่มีปัญหาไม่ถูกต้อง');
   // วันหมดรอบบิล: แก้เฉพาะเมื่อส่งมา
   const hasBill = input?.bill_due !== undefined;
-  const bill_due = clean(input?.bill_due, MAX.bill_due);
+  const bill_due = toCE(clean(input?.bill_due, MAX.bill_due));
   if (hasBill && !isValidDate(bill_due)) throw new HttpError(400, 'กรุณาเลือกวันหมดรอบบิล');
+  if (hasBill && !isReasonableBillDate(bill_due)) throw new HttpError(400, BILL_YEAR_MSG);
   return withLock(async () => {
     const rows = await store.getRows('Queues', { fresh: true });
     const q = rows.find((r) => r.code === code);

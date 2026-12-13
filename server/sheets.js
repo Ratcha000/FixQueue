@@ -1,6 +1,8 @@
 // ชั้นเก็บข้อมูล: Google Sheet ผ่าน Apps Script Web App (ถ้าตั้ง APPS_SCRIPT_URL)
 // หรือหน่วยความจำ (ไว้ทดสอบในเครื่อง)
 
+import { toCE } from './time.js';
+
 const QUEUE_HEADERS = [
   'code', 'pin', 'seq', 'date', 'app', 'problem',
   'line_name', 'problem_email', 'family_name', 'notify_email', 'bill_due', 'billing_cycle',
@@ -43,7 +45,11 @@ const TIMEOUT_MS = 25_000;
 
 const rowToObject = (name, r) => Object.fromEntries(HEADERS[name].map((h, j) => [h, r[j] ?? '']));
 /** เก็บเฉพาะคอลัมน์ที่รู้จัก เป็นข้อความทั้งหมด */
-const clean = (name, obj) => Object.fromEntries(HEADERS[name].map((h) => [h, (obj[h] ?? '').toString()]));
+const clean = (name, obj) => Object.fromEntries(HEADERS[name].map((h) => {
+  const v = (obj[h] ?? '').toString();
+  // ข้อมูลเก่าบางแถวเก็บปี พ.ศ. (2570-…): อ่านเป็น ค.ศ. และเขียนกลับเป็น ค.ศ.
+  return [h, h === 'bill_due' ? toCE(v) : v];
+}));
 
 // ---------- Google Sheet ผ่าน Apps Script ----------
 class AppsScriptStore {
@@ -175,7 +181,7 @@ class MemoryStore {
   }
   async init() {}
   async getRows(name) {
-    return this.data[name].map((o) => ({ ...o }));
+    return this.data[name].map((o) => clean(name, o));
   }
   async append(name, obj) {
     this.data[name].push(clean(name, obj));

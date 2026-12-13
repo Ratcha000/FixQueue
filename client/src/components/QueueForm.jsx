@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api.js';
-import { thaiDate } from '../format.js';
+import { thaiDate, thaiDateLong, toCEDate } from '../format.js';
 import ErrorAlert from './ErrorAlert.jsx';
 import Loader, { LoadingOverlay } from './Loader.jsx';
 
@@ -14,6 +14,17 @@ function normalizeGmail(v) {
   if (t && !t.includes('@')) return `${t}@gmail.com`;
   return t;
 }
+
+/** YYYY-MM-DD ของวันนี้ (เวลาเครื่องลูกค้า) เลื่อนไป n ปี */
+function isoYearsFromToday(n) {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+// ช่วงวันหมดรอบบิลที่เลือกได้ (ตรงกับที่เซิร์ฟเวอร์ยอมรับ)
+const BILL_MIN = isoYearsFromToday(-1);
+const BILL_MAX = isoYearsFromToday(3);
+const billOutOfRange = (v) => !!v && (v < BILL_MIN || v > BILL_MAX);
 
 /** ฟอร์มลงคิว ใช้ทั้งหน้า /book และหน้าหลัก (embedded = ฝังในหน้าหลัก) */
 export default function QueueForm({ embedded = false }) {
@@ -60,6 +71,10 @@ export default function QueueForm({ embedded = false }) {
     setTouched({ problem_email: true, family_name: true });
     if (!GMAIL_RE.test(problem_email) || !GMAIL_RE.test(family_name)) {
       setError({ message: `อีเมลที่มีปัญหาและหัวแฟม${GMAIL_MSG}` });
+      return;
+    }
+    if (billOutOfRange(form.bill_due)) {
+      setError({ message: 'วันหมดรอบบิลไม่ถูกต้อง กรุณาตรวจสอบปี' });
       return;
     }
     setError(null);
@@ -130,7 +145,24 @@ export default function QueueForm({ embedded = false }) {
             </label>
             <label className="field">
               <span>วันหมดรอบบิล *</span>
-              <input type="date" value={form.bill_due} onChange={set('bill_due')} required />
+              <input
+                type="date"
+                value={form.bill_due}
+                // พิมพ์ปี พ.ศ. (2570) มา → แปลงเป็น ค.ศ. ให้ทันที
+                onChange={(e) => { const bill_due = toCEDate(e.target.value); setForm((f) => ({ ...f, bill_due })); }}
+                min={BILL_MIN}
+                max={BILL_MAX}
+                required
+                aria-invalid={billOutOfRange(form.bill_due)}
+                aria-describedby="bill-due-hint"
+              />
+              <small id="bill-due-hint" className={billOutOfRange(form.bill_due) ? 'field-error' : 'muted'}>
+                {!form.bill_due
+                  ? 'เลือกจากปฏิทิน'
+                  : billOutOfRange(form.bill_due)
+                    ? 'วันหมดรอบบิลไม่ถูกต้อง กรุณาตรวจสอบปี'
+                    : `วันที่เลือก: ${thaiDateLong(form.bill_due)}`}
+              </small>
             </label>
           </fieldset>
 

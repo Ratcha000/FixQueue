@@ -23,6 +23,22 @@ export function thisMonth() {
   return todayStr().slice(0, 7);
 }
 
+/**
+ * ปี พ.ศ. → ค.ศ.: ลูกค้าไทยมักพิมพ์ปี 2570 ในช่องวันที่ (ซึ่งรับ ค.ศ.)
+ * 2570-01-19 -> 2027-01-19 (ปีตั้งแต่ 2400 ถือเป็น พ.ศ.) ค่าอื่นคืนตามเดิม
+ */
+export function toCE(s) {
+  const m = /^(\d{4})(-\d{2}-\d{2})$/.exec(String(s ?? '').trim());
+  if (!m || Number(m[1]) < 2400) return s;
+  return `${Number(m[1]) - 543}${m[2]}`;
+}
+
+/** วันหมดรอบบิลที่สมเหตุสมผล: ไม่ก่อน 1 ปีที่แล้ว และไม่เกิน 3 ปีข้างหน้า */
+export function isReasonableBillDate(s) {
+  const today = todayStr();
+  return isValidDate(s) && s >= addDays(today, -366) && s <= addDays(today, 3 * 366);
+}
+
 export function addDays(dateStr, n) {
   const d = new Date(`${dateStr}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);

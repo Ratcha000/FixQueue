@@ -7,6 +7,7 @@ import { openNotifyEmail } from '../notifyEmail.js';
 import SettingsPanel from '../components/SettingsPanel.jsx';
 import ErrorAlert from '../components/ErrorAlert.jsx';
 import Loader, { LoadingOverlay } from '../components/Loader.jsx';
+import ThaiDateInput from '../components/ThaiDateInput.jsx';
 
 const STATUS_TABS = ['waiting', 'in_progress', 'done'];
 
@@ -225,7 +226,7 @@ function Dashboard({ today, onLogout }) {
           <p className="muted">{thaiDate(date, { weekday: true })}{date === today ? ' (วันนี้)' : ''}</p>
         </div>
         <div className="admin-tools">
-          <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="เลือกวันที่" />
+          <ThaiDateInput value={date} onChange={setDate} aria-label="เลือกวันที่" />
           {date !== today && <button type="button" className="btn btn-ghost" onClick={() => setDate(today)}>วันนี้</button>}
           <button type="button" className="btn btn-ghost" onClick={load}>รีเฟรช</button>
           <button type="button" className="btn btn-ghost" onClick={() => setShowSettings((s) => !s)}>ตั้งค่า</button>

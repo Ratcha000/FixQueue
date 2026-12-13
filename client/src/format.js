@@ -10,6 +10,20 @@ export function thaiDate(dateStr, { weekday = false } = {}) {
   return `${weekday ? `${WEEKDAYS[wd]} ` : ''}${pad(d)}/${pad(m)}/${String(y + 543).slice(-2)}`;
 }
 
+/** 2027-01-19 -> 19 มกราคม 2570 */
+export function thaiDateLong(dateStr) {
+  if (!dateStr) return '';
+  const [y, m, d] = dateStr.slice(0, 10).split('-').map(Number);
+  return `${d} ${MONTHS_FULL[m - 1]} ${y + 543}`;
+}
+
+/** ลูกค้ามักพิมพ์ปี พ.ศ. ลงช่องวันที่ (ซึ่งรับ ค.ศ.): 2570-01-19 -> 2027-01-19 */
+export function toCEDate(s) {
+  const m = /^(\d{4})(-\d{2}-\d{2})$/.exec(s || '');
+  if (!m || Number(m[1]) < 2400) return s;
+  return `${Number(m[1]) - 543}${m[2]}`;
+}
+
 /** 2026-10-23 14:05:00 -> 23/10/69 เวลา 14:05 น. */
 export function thaiDateTime(s) {
   if (!s) return '';
