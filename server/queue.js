@@ -251,6 +251,10 @@ export async function createQueue(input) {
     }
     const rows = await store.getRows('Queues', { fresh: true });
     const sameDay = rows.filter((r) => r.date === date);
+    // อีเมลที่มีปัญหาเดียวกันลงคิวในวันนัดเดียวกันได้ครั้งเดียว (ทุกสถานะ)
+    if (sameDay.some((r) => String(r.problem_email || '').toLowerCase() === data.problem_email)) {
+      throw new HttpError(409, 'อีเมลนี้ลงคิวไปแล้ว โปรดติดต่อแอดมินเพื่อตรวจสอบ');
+    }
     if (sameDay.length >= capacityFor(date, settings)) {
       throw new HttpError(409, 'ขออภัย คิววันนี้เต็มแล้ว กรุณาเลือกวันอื่น');
     }
@@ -356,15 +360,16 @@ export async function listByDate(date) {
 
 const SEARCH_LIMIT = 100;
 
-/** ค้นหาคิวจากอีเมลที่มีปัญหา (บางส่วนของอีเมลก็ได้) ทั้งคิวปัจจุบันและชีต Archive */
+/** ค้นหาคิวจากอีเมลที่มีปัญหาหรือหัวแฟม (บางส่วนก็ได้) ทั้งคิวปัจจุบันและชีต Archive */
 export async function searchByEmail(text) {
   const needle = String(text || '').trim().toLowerCase();
-  if (needle.length < 3) throw new HttpError(400, 'พิมพ์อีเมลอย่างน้อย 3 ตัวอักษร');
+  if (needle.length < 3) throw new HttpError(400, 'พิมพ์คำค้นหาอย่างน้อย 3 ตัวอักษร');
   const [current, archived] = await Promise.all([
     store.getRows('Queues', { fresh: true }),
     store.getRows('Archive').catch(() => []),
   ]);
-  const match = (r) => r.problem_email.toLowerCase().includes(needle);
+  const match = (r) => [r.problem_email, r.family_name]
+    .some((v) => String(v || '').toLowerCase().includes(needle));
   return [
     ...current.filter(match),
     ...archived.filter(match).map((r) => ({ ...r, archived: true })),

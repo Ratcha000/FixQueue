@@ -240,8 +240,8 @@ function Dashboard({ today, onLogout }) {
           type="search"
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
-          placeholder="ค้นหาอีเมลที่มีปัญหา (ค้นหาจากทั้งหมด ไม่จำกัดวันที่)"
-          aria-label="ค้นหาอีเมลที่มีปัญหา"
+          placeholder="ค้นหาอีเมลที่มีปัญหา หรือหัวแฟม (ค้นหาจากทั้งหมด ไม่จำกัดวันที่)"
+          aria-label="ค้นหาอีเมลที่มีปัญหา หรือหัวแฟม"
           inputMode="email"
           autoCapitalize="off"
           minLength={3}
@@ -257,7 +257,7 @@ function Dashboard({ today, onLogout }) {
           <h2>
             ผลการค้นหา “{searchText.trim()}” <span className="count">{results.length}</span>
           </h2>
-          {results.length === 0 && <p className="muted empty">ไม่พบคิวที่มีอีเมลนี้</p>}
+          {results.length === 0 && <p className="muted empty">ไม่พบคิวที่มีอีเมลหรือหัวแฟมนี้</p>}
           <div className="results-grid">
             {results.map((q) => (
               <QueueCard
@@ -271,6 +271,7 @@ function Dashboard({ today, onLogout }) {
                 onHandled={(handled) => setHandled(q.code, handled)}
                 onRevert={() => setStatus(q.code, 'waiting')}
                 onDelete={() => remove(q)}
+                onSave={(details) => saveDetails(q.code, details)}
               />
             ))}
           </div>
@@ -324,6 +325,7 @@ function Dashboard({ today, onLogout }) {
               onNotify={() => openNotifyEmail(q)}
               onHandled={(handled) => setHandled(q.code, handled)}
               onDelete={() => remove(q)}
+              onSave={(details) => saveDetails(q.code, details)}
             />
           ))}
         </div>

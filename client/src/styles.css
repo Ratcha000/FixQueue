@@ -698,6 +698,11 @@ input[readonly] { background: var(--surface-2); }
 .qcard-meta dt { color: var(--muted); }
 .qcard-meta dd { margin: 0; }
 .qcard-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.qcard-edit { display: grid; gap: 8px; margin: 8px 0 0; }
+.qcard-edit label { display: grid; gap: 2px; font-size: 0.9rem; }
+.qcard-edit label > span { color: var(--muted); }
+.qcard-edit input { width: 100%; min-width: 0; min-height: 40px; padding: 6px 10px; }
+.qcard-edit .qrow-error { margin: 0; }
 .qcard-actions .btn { flex: 1 1 auto; }
 
 .settings-head { display: flex; justify-content: space-between; align-items: center; }
