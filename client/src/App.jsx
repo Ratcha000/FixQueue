@@ -3,6 +3,8 @@ import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import { refreshLineUrl } from './lineUrl.js';
 import Announcements from './components/Announcements.jsx';
 import Footer from './components/Footer.jsx';
+import DemoBanner from './components/DemoBanner.jsx';
+import { BRAND } from './brand.js';
 import { isXmasSeason, XmasTopbar, XmasBackdrop } from './components/Christmas.jsx';
 import Home from './pages/Home.jsx';
 import BookForm from './pages/BookForm.jsx';
@@ -24,14 +26,15 @@ export default function App() {
 
   return (
     <div className={`app${xmas ? ' is-xmas' : ''}`}>
+      <DemoBanner />
       {xmas && <XmasBackdrop />}
       {!isAdmin && (
         <header className="topbar">
           <Link to="/" className="brand">
-            <img src="/logo-sm.jpeg" alt="" width="40" height="40" className="brand-logo" />
+            <span className="brand-mark" aria-hidden="true">{BRAND.initial}</span>
             <span className="brand-text">
-              <strong>Appde Premium</strong>
-              <small>จองคิวแจ้งปัญหาแอป</small>
+              <strong>{BRAND.name}</strong>
+              <small>{BRAND.tagline}</small>
             </span>
           </Link>
           {xmas && <XmasTopbar />}

@@ -982,3 +982,21 @@ input[aria-invalid="true"] { border-color: var(--danger); background: var(--dang
 @media print {
   .xmas-lights, .xmas-ornaments, .xmas-snow, .xmas-side, .xmas-dog-track { display: none; }
 }
+
+/* ---------- เว็บตัวอย่าง (Demo) ---------- */
+.demo-banner {
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  gap: 4px 12px;
+  padding: 8px 16px;
+  background: #1e293b; color: #f8fafc;
+  font-size: 0.85rem; text-align: center; line-height: 1.5;
+}
+.demo-banner strong { color: #fde68a; }
+.demo-banner a { color: #93c5fd; text-decoration: underline; }
+.brand-mark {
+  width: 40px; height: 40px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #0f766e; color: #fff; font-weight: 700; font-size: 1.1rem;
+}
+.footer-brand .brand-mark { width: 44px; height: 44px; }
+.login-demo-hint { margin: 0 0 12px; }

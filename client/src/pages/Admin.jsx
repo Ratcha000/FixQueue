@@ -8,6 +8,7 @@ import SettingsPanel from '../components/SettingsPanel.jsx';
 import ErrorAlert from '../components/ErrorAlert.jsx';
 import Loader, { LoadingOverlay } from '../components/Loader.jsx';
 import ThaiDateInput from '../components/ThaiDateInput.jsx';
+import { DEMO_ADMIN_PASSWORD } from '../brand.js';
 
 const STATUS_TABS = ['waiting', 'in_progress', 'done'];
 
@@ -69,6 +70,9 @@ function AdminLogin({ onSuccess }) {
     <div className="card form-card login-card">
       <LoadingOverlay show={loading} label="กำลังตรวจสอบ…" />
       <h1>เข้าสู่ระบบ</h1>
+      <p className="alert alert-warn login-demo-hint">
+        เว็บตัวอย่าง: รหัสผ่านคือ <strong>{DEMO_ADMIN_PASSWORD}</strong> กดได้ทุกปุ่ม ข้อมูลเป็นข้อมูลสมมติ
+      </p>
       <form onSubmit={submit} className="form">
         <label className="field">
           <span>รหัสผ่าน</span>

@@ -2,6 +2,7 @@
 // หรือหน่วยความจำ (ไว้ทดสอบในเครื่อง)
 
 import { toCE } from './time.js';
+import { demoQueues, demoSettings } from './demoData.js';
 
 const QUEUE_HEADERS = [
   'code', 'pin', 'seq', 'date', 'app', 'problem',
@@ -51,7 +52,8 @@ const clean = (name, obj) => Object.fromEntries(HEADERS[name].map((h) => {
   return [h, h === 'bill_due' ? toCE(v) : v];
 }));
 
-// ---------- Google Sheet ผ่าน Apps Script ----------
+// ---------- Google Sheet ผ่าน Apps Script (ไม่ใช้ใน branch demo) ----------
+// eslint-disable-next-line no-unused-vars
 class AppsScriptStore {
   constructor(url, secret) {
     this.url = url;
@@ -173,10 +175,10 @@ class AppsScriptStore {
 class MemoryStore {
   constructor() {
     this.data = {
-      Queues: [],
+      Queues: demoQueues().map((o) => clean('Queues', o)),
       Archive: [],
       Options: DEFAULT_OPTIONS.map((r) => rowToObject('Options', r)),
-      Settings: DEFAULT_SETTINGS.map((r) => rowToObject('Settings', r)),
+      Settings: demoSettings().map((o) => clean('Settings', o)),
     };
   }
   async init() {}
@@ -210,10 +212,9 @@ class MemoryStore {
   }
 }
 
+// Branch demo: ใช้ข้อมูลจำลองในหน่วยความจำเสมอ ไม่เชื่อม Google Sheet จริงแม้จะตั้ง APPS_SCRIPT_URL ไว้
 function createStore() {
-  const { APPS_SCRIPT_URL, APPS_SCRIPT_SECRET } = process.env;
-  if (APPS_SCRIPT_URL && APPS_SCRIPT_SECRET) return new AppsScriptStore(APPS_SCRIPT_URL, APPS_SCRIPT_SECRET);
-  console.warn('⚠️  ไม่ได้ตั้ง APPS_SCRIPT_URL / APPS_SCRIPT_SECRET — ใช้ข้อมูลในหน่วยความจำ (หายเมื่อรีสตาร์ท)');
+  console.log('โหมดเว็บตัวอย่าง (Demo): ใช้ข้อมูลจำลองในหน่วยความจำ ไม่เชื่อม Google Sheet');
   return new MemoryStore();
 }
 

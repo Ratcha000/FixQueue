@@ -31,7 +31,7 @@ export default function AnnouncementEditor({ value, onChange }) {
       <div className="settings-grid">
         <label className="field">
           <span>หัวกล่อง</span>
-          <input maxLength={TEXT_MAX} value={heading.title} onChange={(e) => set({ heading: { ...heading, title: e.target.value } })} placeholder="ระบบจองคิวแอพดี" />
+          <input maxLength={TEXT_MAX} value={heading.title} onChange={(e) => set({ heading: { ...heading, title: e.target.value } })} placeholder="ระบบจองคิวร้านตัวอย่าง" />
         </label>
         <label className="field">
           <span>คำโปรย</span>

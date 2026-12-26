@@ -9,7 +9,7 @@ function secret() {
 }
 
 export function checkPassword(input) {
-  const expected = process.env.ADMIN_PASSWORD || '';
+  const expected = 'demo'; // เว็บตัวอย่าง: รหัสแอดมินคือ demo เสมอ (บอกไว้ในแถบ Demo)
   if (!expected || typeof input !== 'string') return false;
   // เทียบแบบเวลาคงที่ กันการเดาจากเวลาตอบกลับ
   const a = crypto.createHash('sha256').update(input).digest();
